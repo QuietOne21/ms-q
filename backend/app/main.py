@@ -17,9 +17,19 @@ import logging
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+IS_DEV = os.getenv("ENVIRONMENT", "production") == "development"
 
 
-app = FastAPI()
+app = FastAPI(
+    docs_url="/docs" if IS_DEV else None,
+    redoc_url="/redoc" if IS_DEV else None,
+    openapi_url="/openapi.json" if IS_DEV else None,
+)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
