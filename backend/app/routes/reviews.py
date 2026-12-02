@@ -9,6 +9,9 @@ from app.models.review import Review
 from app.schemas.review import ReviewCreate, ReviewResponse, RatingSummary
 from app.schemas.review import ReviewCreate, RatingSummary, ReviewResponse
 
+from app.schemas.common import Page
+from app.services.pagination import PageParams, paginate
+
 router = APIRouter(tags=["reviews"])
 
 @router.post("/reviews", response_model=ReviewResponse)
@@ -56,15 +59,18 @@ def create_review(
     return review
 
 
-@router.get("/resetaurants/{restaurant_id}/reviews", response_model=list[ReviewResponse])
-def list_restaurant_reviews(restaurant_id: int, db: Session = Depends(get_db)):
-    return (
+@router.get("/resetaurants/{restaurant_id}/reviews", response_model=Page[ReviewResponse])
+def list_restaurant_reviews(
+    restaurant_id: int, 
+    params: PageParams = Depends(),
+    db: Session = Depends(get_db)
+):
+    query = (
         db.query(Review)
-        .filter(Review.restaurant_id == restaurant_id)
-        .order_by(Review.created_at.desc())
-        .all()
+        .filter(Review.reservation_id == restaurant_id)
+        .order_by(Review.created_at.desc(), Review.id.desc())
     )
-
+    return paginate(query, params)
 
 @router.get("/restaurants/{restaurant_id}/rating", response_model=RatingSummary)
 def get_restaurant_rating(restaurant_id: int, db: Session = Depends(get_db)):

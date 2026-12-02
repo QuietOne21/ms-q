@@ -22,6 +22,9 @@ from app.models.user import UserRole
 from datetime import datetime, timedelta
 from sqlalchemy import func, select
 
+from app.schemas.common import Page
+from app.services.pagination import PageParams, paginate
+
 MAX_ADVANCE_DAYS = 90
 
 router = APIRouter(prefix="/reservations", tags=["reservations"])
@@ -89,12 +92,18 @@ def create_reservation(
     db.refresh(reservation)
     return reservation
 
-@router.get("/", response_model=list[ReservationResponse])
+@router.get("/", response_model=Page[ReservationResponse])
 def list_my_reservations(
+    params: PageParams = Depends(),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return db.query(Reservation).filter(Reservation.customer_id == current_user.id).all()
+    query = (
+        db.query(Reservation)
+        .filter(Reservation.customer_id == current_user.id)
+        .order_by(Reservation.date.desc(), Reservation.time.desc(), Reservation.id.desc())
+    )
+    return paginate(query, params)
 
 @router.put("/{reservation_id}/cancel", response_model=ReservationResponse)
 def cancel_reservation(
@@ -133,14 +142,20 @@ ALLOWED_TRANSITIONS = {
 }
 MUST_HAVE_STARTED = {ReservationStatus.completed, ReservationStatus.no_show}
 
-@router.get("/restaurant/{restaurant_id}", response_model=list[ReservationResponse])
+@router.get("/restaurant/{restaurant_id}", response_model=Page[ReservationResponse])
 def list_restaurant_reservations(
     restaurant_id: int,
+    params: PageParams = Depends(),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(UserRole.res_admin)),
 ):
     get_owned_restaurant(restaurant_id, current_user, db)
-    return db.query(Reservation).filter(Reservation.restaurant_id == restaurant_id).all()
+    query = (
+        db.query(Reservation)
+        .filter(Reservation.restaurant_id == restaurant_id)
+        .order_by(Reservation.date.desc(), Reservation.time.desc(), Reservation.id.desc())
+    )
+    return paginate(query, params)
 
 @router.put("/{reservation_id}/status", response_model=ReservationResponse)
 def update_reservation_status(

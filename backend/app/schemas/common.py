@@ -1,5 +1,5 @@
-from typing import Annotated
-from pydantic import AfterValidator, HttpUrl
+from typing import Annotated, Generic, TypeVar
+from pydantic import AfterValidator, HttpUrl, BaseModel
 
 def _url_to_str(value: HttpUrl) -> str:
     text = str(value)
@@ -8,3 +8,11 @@ def _url_to_str(value: HttpUrl) -> str:
     return text
 
 ImageUrl = Annotated[HttpUrl, AfterValidator(_url_to_str)]
+
+T = TypeVar("T")
+
+class Page(BaseModel, Generic[T]):
+    items: list[T]
+    total: int
+    limit: int
+    offset: int

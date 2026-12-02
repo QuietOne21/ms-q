@@ -9,6 +9,9 @@ from fastapi import HTTPException, status
 
 from app.services.db_helpers import delete_or_conflict
 
+from app.schemas.common import Page
+from app.services.pagination import PageParams, paginate
+
 router = APIRouter(prefix="/restaurants", tags=["restaurants"])
 
 @router.post("/", response_model=RestaurantResponse)
@@ -31,9 +34,10 @@ def create_restaurant(
     db.refresh(new_restaurant)
     return new_restaurant
 
-@router.get("/", response_model=list[RestaurantResponse])
-def list_restaurants(db: Session = Depends(get_db)):
-    return db.query(Restaurant).all()
+@router.get("/", response_model=Page[RestaurantResponse])
+def list_restaurants(params: PageParams = Depends(), db: Session = Depends(get_db)):
+    query = db.query(Restaurant).order_by(Restaurant.name, Restaurant.id)
+    return paginate(query, params)
 
 @router.get("/{restaurant_id}", response_model=RestaurantResponse)
 def get_restaurant(restaurant_id: int, db: Session = Depends(get_db)):
