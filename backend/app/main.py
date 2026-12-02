@@ -18,7 +18,6 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 
 
-Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
 
