@@ -20,6 +20,8 @@ from sqlalchemy.exc import IntegrityError
 import os
 from dotenv import load_dotenv
 
+from app.security_log import security_event
+
 load_dotenv()
 
 IS_DEV = os.getenv("ENVIRONMENT", "production") == "development"
@@ -30,6 +32,10 @@ app = FastAPI(
     redoc_url="/redoc" if IS_DEV else None,
     openapi_url="/openapi.json" if IS_DEV else None,
 )
+
+async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    security_event("rate_limit_exceed", request, path=request.url.path)
+    return _rate_limit_exceeded_handler(request, exc)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
