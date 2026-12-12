@@ -1,0 +1,12 @@
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.res-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; }
+.res-table th { text-align: left; color: var(--muted); font-weight: 500; padding: 14px 16px; }
+.res-table td { padding: 12px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,0 +1,36 @@
+.res-list { list-style: none; margin: 24px 0; padding: 0; display: flex; flex-direction: column; gap: 16px; max-width: 640px; }
+
+.res-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.res-card p { margin: 0; }
+.res-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.res-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+
+.chip {
+  font-size: 12px;
+  border-radius: 99px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  text-transform: capitalize;
+  color: var(--muted);
+}
+.chip-pending { color: var(--gold); border-color: var(--gold); }
+.chip-confirmed, .chip-completed { color: #8FD3A0; border-color: #8FD3A0; }
+.chip-cancelled, .chip-no_show { color: #F2A6A6; border-color: #F2A6A6; }
+
+.auth-form select, .auth-form textarea {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}

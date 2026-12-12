@@ -1,0 +1,43 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.nav a { padding: 12px; }
+.nav a.active { color: var(--gold); }
+
+.page-title { font-family: 'Cormorant Garamond', serif; font-size: 44px; font-weight: 600; margin: 0 0 8px; }
+.muted { color: var(--muted); }
+
+.auth-form { max-width: 420px; display: flex; flex-direction: column; gap: 16px; }
+.auth-form label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 14px; }
+.auth-form input:not([type='checkbox']) {
+  min-height: 44px; padding: 0 14px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+}
+.auth-form .check { flex-direction: row; align-items: center; gap: 10px; }
+.form-error { color: #F2A6A6; margin: 0; }
+
+@media (max-width: 640px) {
+  .header { padding: 16px; }
+  .brand { font-size: 28px; }
+}
