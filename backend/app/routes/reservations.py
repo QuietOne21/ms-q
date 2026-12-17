@@ -25,7 +25,19 @@ from sqlalchemy import func, select
 from app.schemas.common import Page
 from app.services.pagination import PageParams, paginate
 
+import csv
+import io
+from datetime import date, datetime, timedelta
+from fastapi import Query, Response
+
 MAX_ADVANCE_DAYS = 90
+MAX_EXPORT_DAYS = 366
+
+def csv_safe(value) -> str:
+    text = "" if value is None else str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
 
 router = APIRouter(prefix="/reservations", tags=["reservations"])
 
@@ -190,3 +202,52 @@ def update_reservation_status(
     db.commit()
     db.refresh(reservation)
     return reservation
+
+@router.get("/restaurant/{restaurant_id}/export")
+def export_restaurant_reservations(
+    restaurant_id: int,
+    date_from: date = Query(..., alias="from"),
+    date_to: date = Query(..., alias="to"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(UserRole.res_admin)),
+):
+    get_owned_restaurant(restaurant_id, current_user, db)
+
+    if date_to < date_from:
+        raise HTTPException(status_code=400, detail="'to' must not be before 'from'")
+    if (date_to - date_from).days > MAX_EXPORT_DAYS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Date range cannot exceed {MAX_EXPORT_DAYS} days",
+        )
+
+    rows = (
+        db.query(Reservation)
+        .filter(
+            Reservation.restaurant_id == restaurant_id,
+            Reservation.date >= date_from,
+            Reservation.date <= date_to,
+        )
+        .order_by(Reservation.date, Reservation.time, Reservation.id)
+        .all()
+    )
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["reservation_id", "date", "time", "party_size", "status", "special_requests"])
+    for r in rows:
+        writer.writerow([
+            csv_safe(r.id),
+            csv_safe(r.date.isoformat()),
+            csv_safe(r.time.strftime("%H:%M")),
+            csv_safe(r.party_size),
+            csv_safe(r.status.value),
+            csv_safe(r.special_requests),
+        ])
+
+    filename = f"reservations_{restaurant_id}_{date_from}_{date_to}.csv"
+    return Response(
+        content="\ufeff" + buffer.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
