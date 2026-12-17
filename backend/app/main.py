@@ -2,12 +2,11 @@ from fastapi import FastAPI, Request
 
 from app.database import engine
 from sqlalchemy import text
-
 from app.database import engine, Base
-from app.models import (user, restaurant, restaurant_table, menu_category,
-                        menu_item, reservation, payment, order, review)
 
-from app.routes import auth, restaurants, tables, menu_categories, menu_items, reservations, orders, payments, reviews
+from app.models import (user, restaurant, restaurant_table, menu_category, menu_item, reservation, payment, order, review)
+
+from app.routes import (auth, restaurants, tables, menu_categories, menu_items, reservations, orders, payments, reviews, stats)
 
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -22,6 +21,8 @@ from dotenv import load_dotenv
 
 from app.security_log import security_event
 
+from fastapi.middleware.cors import CORSMiddleware
+
 load_dotenv()
 
 IS_DEV = os.getenv("ENVIRONMENT", "production") == "development"
@@ -31,6 +32,14 @@ app = FastAPI(
     docs_url="/docs" if IS_DEV else None,
     redoc_url="/redoc" if IS_DEV else None,
     openapi_url="/openapi.json" if IS_DEV else None,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    expose_headers=["Content-Disposition"],
+    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173").split(","),
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
@@ -59,6 +68,7 @@ app.include_router(reservations.router)
 app.include_router(orders.router)
 app.include_router(payments.router)
 app.include_router(reviews.router)
+app.include_router(stats.router)
 
 @app.get("/health")
 def health_check():

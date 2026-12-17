@@ -90,3 +90,7 @@ def login(request: Request, credentials: UserLogin, db: Session = Depends(get_db
     security_event("login_success", request, level=logging.INFO, user_id=user.id)
     access_token = create_access_token(data={"sub": str(user.id), "role": user.role.value})
     return Token(access_token=access_token)
+
+@router.get("/me", response_model=UserResponse)
+def get_me(current_user: User = Depends(get_current_user)):
+    return current_user

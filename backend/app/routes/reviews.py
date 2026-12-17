@@ -59,7 +59,7 @@ def create_review(
     return review
 
 
-@router.get("/resetaurants/{restaurant_id}/reviews", response_model=Page[ReviewResponse])
+@router.get("/restaurants/{restaurant_id}/reviews", response_model=Page[ReviewResponse])
 def list_restaurant_reviews(
     restaurant_id: int, 
     params: PageParams = Depends(),

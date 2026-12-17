@@ -39,6 +39,19 @@ def list_restaurants(params: PageParams = Depends(), db: Session = Depends(get_d
     query = db.query(Restaurant).order_by(Restaurant.name, Restaurant.id)
     return paginate(query, params)
 
+@router.get("/mine", response_model=Page[RestaurantResponse])
+def list_my_restaurants(
+    params: PageParams = Depends(),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(UserRole.res_admin)),
+):
+    query = (
+        db.query(Restaurant)
+        .filter(Restaurant.owner_id == current_user.id)
+        .order_by(Restaurant.name, Restaurant.id)
+    )
+    return paginate(query, params)
+
 @router.get("/{restaurant_id}", response_model=RestaurantResponse)
 def get_restaurant(restaurant_id: int, db: Session = Depends(get_db)):
     restaurant = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
