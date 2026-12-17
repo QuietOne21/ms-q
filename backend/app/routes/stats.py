@@ -12,6 +12,11 @@ from app.schemas.stats import RestaurantStats
 from app.services.availability import hold_cutoff
 from app.services.time_utils import local_today, month_bounds
 
+from collections import defaultdict
+from datetime import timedelta
+from fastapi import Query
+from app.schemas.stats import RestaurantStats, WeeklyStat
+
 router = APIRouter(tags=["stats"])
 
 @router.get("/restaurants/{restaurant_id}/stats", response_model=RestaurantStats)
@@ -64,3 +69,42 @@ def get_restaurant_stats(
         average_rating=round(float(avg_rating), 2) if avg_rating is not None else None,
         review_count=review_count,
     )
+
+@router.get("/restaurants/{restaurant_id}/stats/weekly", response_model=list[WeeklyStat])
+def get_weekly_stats(
+    restaurant_id: int,
+    weeks: int = Query(8, ge=1, le=26),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_role(UserRole.res_admin)),
+):
+    get_owned_restaurant(restaurant_id, current_user, db)
+
+    today = local_today()
+    this_monday = today - timedelta(days=today.weekday())
+    first_monday = this_monday - timedelta(weeks=weeks - 1)
+    range_end = this_monday + timedelta(days=7)
+
+    daily = (
+        db.query(Reservation.date, func.count(Reservation.id))
+        .filter(
+            Reservation.restaurant_id == restaurant_id,
+            Reservation.status != ReservationStatus.cancelled,
+            Reservation.date >= first_monday,
+            Reservation.date < range_end,
+        )
+        .group_by(Reservation.date)
+        .all()
+    )
+
+    per_week = defaultdict(int)
+    for day, count in daily:
+        monday = day - timedelta(days=day.weekday())
+        per_week[monday] += count
+
+    return [
+        WeeklyStat(
+            week_start=first_monday + timedelta(weeks=i),
+            reservations=per_week[first_monday + timedelta(weeks=i)],
+        )
+        for i in range(weeks)
+    ]
