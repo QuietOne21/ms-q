@@ -6,7 +6,7 @@ from app.database import engine, Base
 
 from app.models import (user, restaurant, restaurant_table, menu_category, menu_item, reservation, payment, order, review)
 
-from app.routes import (auth, restaurants, tables, menu_categories, menu_items, reservations, orders, payments, reviews, stats)
+from app.routes import (auth, restaurants, tables, menu_categories, menu_items, reservations, orders, payments, reviews, stats, assistant)
 
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -69,15 +69,10 @@ app.include_router(orders.router)
 app.include_router(payments.router)
 app.include_router(reviews.router)
 app.include_router(stats.router)
+app.include_router(assistant.router)
 
 @app.get("/health")
 def health_check():
     return {"status":"ok"}
-
-@app.get("/db-check")
-def db_check():
-    with engine.connect() as conn:
-        conn.execute(text("SELECT 1"))
-    return {"database": "connected"}
 
 

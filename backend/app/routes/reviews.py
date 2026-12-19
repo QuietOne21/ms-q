@@ -14,7 +14,7 @@ from app.services.pagination import PageParams, paginate
 
 router = APIRouter(tags=["reviews"])
 
-@router.post("/reviews", response_model=ReviewResponse)
+@router.post("/reviews/", response_model=ReviewResponse)
 def create_review(
     data: ReviewCreate,
     db: Session = Depends(get_db),
