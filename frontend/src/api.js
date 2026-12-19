@@ -43,3 +43,26 @@ export async function apiFetch(path, { method = 'GET', body} = {}) {
     if (!res.ok) throw new ApiError(res.status, messageFrom(data, res.status));
     return data;
 }
+
+export async function apiDownload(path, fallbackName) {
+  const token = getToken();
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new ApiError(res.status, messageFrom(data, res.status));
+  }
+
+  const blob = await res.blob();
+  const match = /filename="?([^";]+)"?/.exec(res.headers.get('Content-Disposition') ?? '');
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = match?.[1] ?? fallbackName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

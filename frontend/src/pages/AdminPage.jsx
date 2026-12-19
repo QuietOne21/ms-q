@@ -1,30 +1,31 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../api.js';
+import usePageTitle from '../usePageTitle.js';
+import AdminStats from '../components/AdminStats.jsx';
 import AdminReservations from '../components/AdminReservations.jsx';
 import AdminMenu from '../components/AdminMenu.jsx';
 import RestaurantForm from '../components/RestaurantForm.jsx';
-import usePageTitle from '../usePageTitle.js';
 
 export default function AdminPage() {
-
   usePageTitle('Admin');
 
   const [restaurants, setRestaurants] = useState([]);
   const [restaurantId, setRestaurantId] = useState('');
-  const [tab, setTab] = useState('reservations');
+  const [tab, setTab] = useState('overview');
   const [form, setForm] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiFetch('/restaurants/?limit=100')
-      .then((page) => {
-        setRestaurants(page.items);
-        if (page.items.length > 0) setRestaurantId(String(page.items[0].id));
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
+  apiFetch('/restaurants/mine')
+    .then((data) => {
+      const list = Array.isArray(data) ? data : data.items;
+      setRestaurants(list);
+      if (list.length > 0) setRestaurantId(String(list[0].id));
+    })
+    .catch((err) => setError(err.message))
+    .finally(() => setLoading(false));
+}, []);
 
   function handleSaved(saved) {
     setRestaurants((prev) =>
@@ -80,19 +81,29 @@ export default function AdminPage() {
               </label>
 
               <div className="row-actions" style={{ margin: '8px 0 24px' }}>
-                <button className={tab === 'reservations' ? 'btn' : 'btn-outline'} onClick={() => setTab('reservations')}>
+                <button
+                  className={tab === 'overview' ? 'btn' : 'btn-outline'}
+                  onClick={() => setTab('overview')}
+                >
+                  Overview
+                </button>
+                <button
+                  className={tab === 'reservations' ? 'btn' : 'btn-outline'}
+                  onClick={() => setTab('reservations')}
+                >
                   Reservations
                 </button>
-                <button className={tab === 'menu' ? 'btn' : 'btn-outline'} onClick={() => setTab('menu')}>
+                <button
+                  className={tab === 'menu' ? 'btn' : 'btn-outline'}
+                  onClick={() => setTab('menu')}
+                >
                   Menu
                 </button>
               </div>
 
-              {tab === 'reservations' ? (
-                <AdminReservations key={restaurantId} restaurantId={restaurantId} />
-              ) : (
-                <AdminMenu key={restaurantId} restaurantId={restaurantId} />
-              )}
+              {tab === 'overview' && <AdminStats key={restaurantId} restaurantId={restaurantId} />}
+              {tab === 'reservations' && <AdminReservations key={restaurantId} restaurantId={restaurantId} />}
+              {tab === 'menu' && <AdminMenu key={restaurantId} restaurantId={restaurantId} />}
             </>
           )}
         </>

@@ -4,7 +4,7 @@ import { apiFetch } from '../api.js';
 export default function RestaurantForm({ restaurant, onSaved, onCancel }) {
   const [name, setName] = useState(restaurant?.name ?? '');
   const [description, setDescription] = useState(restaurant?.description ?? '');
-  const [cuisine, setCuisine] = useState(restaurant?.cuisine_type ?? '');
+  const [cuisine, setCuisine] = useState(restaurant?.cusine_type ?? '');
   const [address, setAddress] = useState(restaurant?.address ?? '');
   const [phone, setPhone] = useState(restaurant?.phone ?? '');
   const [fee, setFee] = useState(restaurant?.reservation_fee ?? 0);
@@ -19,7 +19,7 @@ export default function RestaurantForm({ restaurant, onSaved, onCancel }) {
       name: name.trim(),
       reservation_fee: Number(fee),
       ...(description.trim() ? { description: description.trim() } : {}),
-      ...(cuisine.trim() ? { cuisine_type: cuisine.trim() } : {}),
+      ...(cuisine.trim() ? { cusine_type: cuisine.trim() } : {}),
       ...(address.trim() ? { address: address.trim() } : {}),
       ...(phone.trim() ? { phone: phone.trim() } : {}),
     };

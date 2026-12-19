@@ -9,6 +9,7 @@ import AdminPage from './pages/AdminPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import PayReservationPage from './pages/PayReservationPage.jsx';
 
 export default function App() {
   return (
@@ -24,6 +25,8 @@ export default function App() {
           <Route path="/restaurants/:id/book" element={<BookingPage />} />
           <Route path="/my-reservations" element={<MyReservationsPage />} />
         </Route>
+
+        <Route path="/pay-reservation" element={<PayReservationPage />} />
 
         <Route element={<ProtectedRoute role="res_admin" />}>
           <Route path="/admin" element={<AdminPage />} />

@@ -8,7 +8,7 @@ const PAGE_SIZE = 20;
 function Row({ reservation, onChange }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const { id, user_id, date, time, party_size, status, special_requests } = reservation;
+  const { id, customer_id, date, time, party_size, status, special_requests } = reservation;
 
   async function setStatus(next) {
     setError('');
@@ -28,7 +28,7 @@ function Row({ reservation, onChange }) {
 
   return (
     <tr>
-      <td>Guest #{user_id}</td>
+      <td>Guest #{customer_id}</td>
       <td>{date} · {String(time).slice(0, 5)}</td>
       <td>{party_size}</td>
       <td>{special_requests || '—'}</td>

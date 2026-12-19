@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from '../api.js';
 import './MyReservationPage.css';
 import usePageTitle from '../usePageTitle.js';
+import { useNavigate } from 'react-router-dom';
 
 const PAGE_SIZE = 20;
 
@@ -66,6 +67,8 @@ function ReservationCard({ reservation, restaurantName, onChange }) {
   const { id, restaurant_id, date, time, party_size, status, special_requests } = reservation;
   const canCancel = status === 'pending' || status === 'confirmed';
 
+  const navigate = useNavigate();
+
   async function handleCancel() {
     setError('');
     setBusy(true);
@@ -92,6 +95,23 @@ function ReservationCard({ reservation, restaurantName, onChange }) {
       {error && <p className="form-error" role="alert">{error}</p>}
 
       <div className="res-actions">
+
+        {status === 'pending' && (
+          <button
+            className='btn'
+            onClick={() =>
+              navigate('/pay-reservation', {
+                state: {
+                  reservation,
+                  restaurant: {id: restaurant_id, name: restaurantName ?? `Restaurant #${restaurant_id}`},
+                },
+              })
+            }
+            >
+              Complete payment
+          </button>
+        )}
+
         {canCancel && (
           <button className="btn-outline" onClick={handleCancel} disabled={busy}>
             {busy ? 'Cancelling…' : 'Cancel reservation'}

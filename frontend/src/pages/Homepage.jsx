@@ -38,7 +38,7 @@ export default function HomePage() {
   const visible = restaurants.filter(
     (r) =>
       r.name.toLowerCase().includes(term) ||
-      (r.cuisine_type ?? '').toLowerCase().includes(term)
+      (r.cusine_type ?? '').toLowerCase().includes(term)
   );
 
   return (

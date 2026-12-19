@@ -54,8 +54,8 @@ export default function RestaurantPage() {
         {restaurant.description && <p>{restaurant.description}</p>}
       <p className="muted">
         {fee > 0 ? `Reservation fee: R ${fee.toFixed(2)}` : 'No reservation fee'}
-        {typeof rating.average === 'number' &&
-          ` · Rated ${rating.average.toFixed(1)} (${rating.count} reviews)`}
+        {typeof rating.average_rating === 'number' &&
+        ` · Rated ${rating.average_rating.toFixed(1)} (${rating.review_count} reviews)`}
       </p>
 
       <Link className='btn' to={`/restaurants/${id}/book`}>Reserve a table</Link>
