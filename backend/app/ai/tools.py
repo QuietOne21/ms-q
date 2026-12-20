@@ -258,18 +258,41 @@ register(Tool(
 
 class CheckAvailabilityArgs(ToolArgs):
     restaurant_id: int = Field(ge=1, description="The restaurant's id, as returned by search_restaurants")
-    reservation_date: dt.date = Field(description="Date of the reservation, YYYY-MM-DD")
-    reservation_time: dt.time = Field(description="Time of the reservation, 24-hour HH:MM")
+    reservation_date: str = Field(description="Date of the reservation as YYYY-MM-DD, for example 2027-01-08")
+    reservation_time: str = Field(description="Time of the reservation in 24-hour HH:MM format, for example 19:00")
     party_size: int = Field(ge=1, le=20, description="Number of guests")
 
 
+def parse_date(value: str) -> Optional[dt.date]:
+    try:
+        return dt.date.fromisoformat(value.strip())
+    except ValueError:
+        return None
+
+
+def parse_time(value: str) -> Optional[dt.time]:
+    for fmt in ("%H:%M", "%H:%M:%S"):
+        try:
+            return dt.datetime.strptime(value.strip(), fmt).time()
+        except ValueError:
+            continue
+    return None
+
+
 def check_availability(ctx: ToolContext, args: CheckAvailabilityArgs) -> dict:
+    res_date = parse_date(args.reservation_date)
+    res_time = parse_time(args.reservation_time)
+    if res_date is None:
+        return {"error": "reservation_date must be formatted YYYY-MM-DD, for example 2027-01-08"}
+    if res_time is None:
+        return {"error": "reservation_time must be 24-hour HH:MM, for example 19:00"}
+
     restaurant = ctx.db.query(Restaurant).filter(Restaurant.id == args.restaurant_id).first()
     if not restaurant:
         return {"error": "Restaurant not found"}
 
     now = ctx.db.scalar(select(func.now()))
-    starts_at = dt.datetime.combine(args.reservation_date, args.reservation_time)
+    starts_at = dt.datetime.combine(res_date, res_time)
     if starts_at <= now:
         return {"available": False, "reason": "That date and time have already passed"}
     if starts_at > now + dt.timedelta(days=MAX_ADVANCE_DAYS):
@@ -278,9 +301,7 @@ def check_availability(ctx: ToolContext, args: CheckAvailabilityArgs) -> dict:
             "reason": f"Bookings can only be made up to {MAX_ADVANCE_DAYS} days ahead",
         }
 
-    table = find_available_table(
-        ctx.db, restaurant.id, args.party_size, args.reservation_date, args.reservation_time
-    )
+    table = find_available_table(ctx.db, restaurant.id, args.party_size, res_date, res_time)
     return {
         "restaurant": restaurant.name,
         "available": table is not None,

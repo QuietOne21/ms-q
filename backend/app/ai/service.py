@@ -58,6 +58,7 @@ def generate_reply(
         return stub_reply(user, message, history)
 
     model = os.getenv("AI_MODEL", "openai/gpt-oss-120b")
+    effort = os.getenv("AI_REASONING_EFFORT")
     client = get_client()
     ctx = ToolContext(db=db, user=user)
     tools = [{"type": "function", "function": d} for d in tool_definitions_for(user)]
@@ -75,6 +76,7 @@ def generate_reply(
                 tool_choice="auto" if round_number < MAX_TOOL_ROUNDS else "none",
                 temperature=0.2,
                 max_tokens=600,
+                **({"extra_body": {"reasoning_effort": effort}} if effort else {}),
             )
             reply = response.choices[0].message
 
