@@ -5,11 +5,12 @@ from app.models.user import User
 from app.models.restaurant import Restaurant
 from app.models.reservation import Reservation
 from app.schemas.reservation import ReservationCreate, ReservationResponse
+
 from app.services.availability import (
     find_available_table,
     expire_stale_pending_reservations,
     hold_cutoff,
-    MAX_PENDING_PER_CUSTOMER,
+    MAX_PENDING_PER_CUSTOMER, MAX_ADVANCE_DAYS,
 )
 
 from app.models.reservation import ReservationStatus
@@ -30,7 +31,6 @@ import io
 from datetime import date, datetime, timedelta
 from fastapi import Query, Response
 
-MAX_ADVANCE_DAYS = 90
 MAX_EXPORT_DAYS = 366
 
 def csv_safe(value) -> str:
