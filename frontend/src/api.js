@@ -7,9 +7,10 @@ export const setToken = (t) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
 export class ApiError extends Error {
-    constructor(status, message) {
+    constructor(status, message, data = null) {
         super(message);
         this.status = status;
+        this.data = data;
     }
 }
 
@@ -40,7 +41,7 @@ export async function apiFetch(path, { method = 'GET', body} = {}) {
     }
 
 
-    if (!res.ok) throw new ApiError(res.status, messageFrom(data, res.status));
+    if (!res.ok) throw new ApiError(res.status, messageFrom(data, res.status), data);
     return data;
 }
 
