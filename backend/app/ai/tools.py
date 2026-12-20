@@ -14,7 +14,8 @@ from app.models.reservation import Reservation, ReservationStatus
 from app.models.restaurant import Restaurant
 from app.models.review import Review
 from app.models.user import User, UserRole
-from app.schemas.assistant import NavigateAction
+from app.schemas.assistant import NavigateAction, NavigateTarget
+from app.ai.actions import is_action_allowed
 from app.services.availability import MAX_ADVANCE_DAYS, find_available_table
 
 logger = logging.getLogger("uvicorn.error")
@@ -299,5 +300,43 @@ register(Tool(
     ),
     args_model=CheckAvailabilityArgs,
     handler=check_availability,
+    allowed_roles=ALL_ROLES,
+))
+
+# ---------- navigate (records a UI action, touches no data) ----------
+
+class NavigateArgs(ToolArgs):
+    target: NavigateTarget = Field(description="The page to open")
+    restaurant_id: Optional[int] = Field(
+        default=None, ge=1, description="Required only when target is restaurant_detail"
+    )
+
+
+def navigate(ctx: ToolContext, args: NavigateArgs) -> dict:
+    restaurant_id = args.restaurant_id if args.target == "restaurant_detail" else None
+
+    if args.target == "restaurant_detail":
+        exists = ctx.db.query(Restaurant.id).filter(Restaurant.id == restaurant_id).first()
+        if restaurant_id is None or not exists:
+            return {"error": "restaurant_detail needs the id of an existing restaurant"}
+
+    action = NavigateAction(target=args.target, restaurant_id=restaurant_id)
+    if not is_action_allowed(action, ctx.user):
+        return {"error": "The user is not allowed to open that page"}
+
+    ctx.actions[:] = [action]   # one page change per reply: the last request wins
+    return {"ok": True, "message": "The user's screen will switch to that page."}
+
+
+register(Tool(
+    name="navigate",
+    description=(
+        "Take the user to a page of the app. Targets: home, restaurants (browse all), "
+        "my_reservations, restaurant_detail (needs restaurant_id), "
+        "admin_dashboard (restaurant admins only). "
+        "Use it when the user asks to go to or open a page."
+    ),
+    args_model=NavigateArgs,
+    handler=navigate,
     allowed_roles=ALL_ROLES,
 ))

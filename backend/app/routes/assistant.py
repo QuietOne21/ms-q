@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, Request
-from app.ai.service import generate_reply, sanitize_actions
+from app.ai.service import generate_reply
+from app.ai.actions import sanitize_actions
 from app.auth.dependencies import get_current_user
 from app.models.user import User
 from app.rate_limit import limiter

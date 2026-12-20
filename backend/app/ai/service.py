@@ -1,18 +1,5 @@
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.schemas.assistant import ChatMessage, ChatResponse, NavigateAction
-
-ADMIN_ONLY_TARGETS = {"admin_dashboard"}
-
-
-def sanitize_actions(actions: list[NavigateAction], user: User) -> list[NavigateAction]:
-    allowed = []
-    for action in actions:
-        if action.target in ADMIN_ONLY_TARGETS and user.role != UserRole.res_admin:
-            continue
-        if action.target == "restaurant_detail" and action.restaurant_id is None:
-            continue
-        allowed.append(action)
-    return allowed
 
 
 def generate_reply(user: User, message: str, history: list[ChatMessage]) -> ChatResponse:
