@@ -1,0 +1,14 @@
+.pay-form { max-width: 460px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.pay-form h2 { margin: 0; font-size: 18px; }
+.pay-form p { margin: 0; }
+.field { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.field label { color: var(--muted); font-size: 14px; }
+.field-error { color: #F2A6A6; font-size: 13px; }
+.card-brand { color: var(--gold); font-size: 13px; }
+.card-row { display: flex; gap: 16px; }
+.demo-note { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 14px; color: var(--muted); }
+
+.receipt { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 16px 0; }
+.receipt dt { color: var(--muted); }
+.receipt dd { margin: 0; }
+.ref { font-family: ui-monospace, Consolas, monospace; font-size: 18px; color: var(--gold); user-select: all; }

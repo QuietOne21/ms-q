@@ -3,43 +3,11 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../api.js';
 import { useAuth } from '../AuthContext.jsx';
 import './AssistantPanel.css';
+import { pathFor, describeError } from '../assistantRoutes.js';
 
 const MAX_HISTORY = 10;
 const MAX_MESSAGE = 1000;
 const MAX_HISTORY_CONTENT = 2000;
-
-// The lookup table is the allowlist: unknown targets are ignored.
-const ROUTES = {
-  home: () => '/',
-  restaurants: () => '/',
-  my_reservations: () => '/my-reservations',
-  restaurant_detail: (action) =>
-    Number.isInteger(action.restaurant_id) && action.restaurant_id > 0
-      ? `/restaurants/${action.restaurant_id}`
-      : null,
-  admin_dashboard: () => '/admin',
-};
-
-function pathFor(action, user) {
-  if (!action || action.type !== 'navigate') return null;
-  if (!Object.hasOwn(ROUTES, action.target)) return null;
-  if (action.target === 'admin_dashboard' && user?.role !== 'res_admin') return null;
-  return ROUTES[action.target](action);
-}
-
-function describeError(err) {
-  if (err.status === 401) return 'Your session expired. Please log in again.';
-  if (err.status === 429) return 'Too many messages. Please wait a minute and try again.';
-  if (err.status === 503) {
-    return typeof err.data?.detail === 'string'
-      ? err.data.detail
-      : 'The assistant is unavailable right now. Please try again.';
-  }
-  if (err.status === 422 && import.meta.env.DEV) {
-    console.warn('Assistant 422:', err.data?.detail);
-  }
-  return 'Something went wrong. Please try again.';
-}
 
 export default function AssistantPanel({ open, onClose }) {
   const { user } = useAuth();
