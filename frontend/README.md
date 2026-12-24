@@ -101,7 +101,7 @@ logic, not the agreement between frontend and backend, which I checked by hand a
 
 | | |
 |---|---|
-| ![Restaurant](../docs/screenshots/restaurant.png) | ![Menu](../docs/screenshots/booking-menu.png) |
+| ![Restaurant](../docs/screenshots/restaurant.png) | ![Menu](../docs/screenshots/booking.png) |
 | ![Payment](../docs/screenshots/payment.png) | ![Receipt](../docs/screenshots/receipt.png) |
-| ![Reservations](../docs/screenshots/my-reservations.png) | ![Admin](../docs/screenshots/admin-overview.png) |
-| ![Assistant](../docs/screenshots/assistant.png) | ![Mobile](../docs/screenshots/mobile-home.png) |
+| ![Reservations](../docs/screenshots/my_reservations.png) | ![Admin](../docs/screenshots/admin_overview.png) |
+| ![Assistant](../docs/screenshots/assistant.png)
