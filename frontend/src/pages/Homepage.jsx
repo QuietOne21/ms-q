@@ -3,6 +3,8 @@ import { apiFetch } from '../api.js';
 import RestaurantCard from '../components/RestaurantCard.jsx';
 import './HomePage.css';
 import usePageTitle from '../usePageTitle.js';
+import { CardSkeletons } from '../components/Skeletons.jsx';
+import EmptyState from '../components/EmptyState.jsx';
 
 const PAGE_SIZE = 20;
 
@@ -64,9 +66,14 @@ export default function HomePage() {
         ))}
       </div>
 
-      {loading && <p className="muted">Loading restaurants…</p>}
+      {loading && (
+      <>
+        <p role="status" className="sr-only">Loading restaurants…</p>
+        <CardSkeletons />
+      </>
+      )}
       {!loading && !error && restaurants.length === 0 && (
-        <p className="muted">No restaurants yet.</p>
+        <EmptyState title="No restaurants yet" text="Check back soon." />
       )}
       {!loading && restaurants.length > 0 && visible.length === 0 && (
         <p className="muted">No restaurants match “{search}”.</p>

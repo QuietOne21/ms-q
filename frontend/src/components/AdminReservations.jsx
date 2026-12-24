@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { apiFetch } from '../api.js';
 import '../pages/MyReservationPage.css';
 import './AdminReservations.css';
+import { formatDate, formatTime } from '../format.js';
+import EmptyState from './EmptyState.jsx';
 
 const PAGE_SIZE = 20;
 
@@ -29,7 +31,7 @@ function Row({ reservation, onChange }) {
   return (
     <tr>
       <td>Guest #{customer_id}</td>
-      <td>{date} · {String(time).slice(0, 5)}</td>
+      <td>{formatDate(date)} · {formatTime(time)}</td>
       <td>{party_size}</td>
       <td>{special_requests || '—'}</td>
       <td><span className={`chip chip-${status}`}>{String(status).replace('_', ' ')}</span></td>
@@ -109,7 +111,7 @@ export default function AdminReservations({ restaurantId }) {
       {error && <p className="form-error" role="alert">{error}</p>}
       {loading && <p className="muted">Loading reservations…</p>}
       {!loading && !error && reservations.length === 0 && (
-        <p className="muted">No reservations yet.</p>
+        <EmptyState title="No reservations yet" text="Bookings for this restaurant will appear here." />
       )}
       {!loading && reservations.length > 0 && visible.length === 0 && (
         <p className="muted">Nothing with that status.</p>

@@ -3,6 +3,8 @@ import { apiFetch } from '../api.js';
 import './MyReservationPage.css';
 import usePageTitle from '../usePageTitle.js';
 import { useNavigate } from 'react-router-dom';
+import { formatDate, formatTime } from '../format.js';
+import EmptyState from '../components/EmptyState.jsx';
 
 const PAGE_SIZE = 20;
 
@@ -70,6 +72,7 @@ function ReservationCard({ reservation, restaurantName, onChange }) {
   const navigate = useNavigate();
 
   async function handleCancel() {
+    if (!window.confirm(`Cancel your reservation at ${restaurantName ?? 'this restaurant'} on ${formatDate(date)}?`)) return;
     setError('');
     setBusy(true);
     try {
@@ -89,7 +92,7 @@ function ReservationCard({ reservation, restaurantName, onChange }) {
         <span className={`chip chip-${status}`}>{String(status).replace('_', ' ')}</span>
       </div>
       <p className="muted">
-        {date} · {String(time).slice(0, 5)} · {party_size} guests
+        {formatDate(date)} · {formatTime(time)} · {party_size} guests
       </p>
       {special_requests && <p className="muted">Request: {special_requests}</p>}
       {error && <p className="form-error" role="alert">{error}</p>}
@@ -174,7 +177,12 @@ export default function MyReservationsPage() {
       {error && <p className="form-error" role="alert">{error}</p>}
       {loading && <p className="muted">Loading…</p>}
       {!loading && !error && reservations.length === 0 && (
-        <p className="muted">You haven’t made any reservations yet.</p>
+        <EmptyState
+          title="No reservations yet"
+          text="When you book a table, it will show up here."
+          to="/"
+          action="Browse restaurants"
+        />
       )}
       <ul className="res-list">
         {reservations.map((r) => (

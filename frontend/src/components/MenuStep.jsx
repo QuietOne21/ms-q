@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../api.js';
 import './MenuStep.css';
+import { formatDate, formatTime } from '../format.js';
 
 const MAX_QTY = 100;
 
@@ -180,7 +181,7 @@ export default function MenuStep({ restaurant, reservation, onDone }) {
       <aside className="summary">
         <h2>Your reservation</h2>
         <p className="muted">
-          {reservation.date} · {String(reservation.time).slice(0, 5)} · {reservation.party_size} guests
+          {formatDate(reservation.date)} · {formatTime(reservation.time)} · {reservation.party_size} guests
         </p>
 
         {chosen.length === 0 && <p className="muted">No dishes added yet.</p>}

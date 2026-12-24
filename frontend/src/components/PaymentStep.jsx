@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../api.js';
 import { cardBrand, expiryValid, formatCardNumber, formatExpiry, luhnValid } from '../card.js';
 import './PaymentStep.css';
+import { formatDate, formatTime } from '../format.js';
 
 const EMPTY = { name: '', number: '', expiry: '', cvv: '' };
 
@@ -36,33 +37,33 @@ export default function PaymentStep({ restaurant, reservation, estimate }) {
   const describe = (id, hasError) => (hasError ? { 'aria-invalid': true, 'aria-describedby': `${id}-error` } : {});
 
   async function handlePay(e) {
-    e.preventDefault();
-    const found = validate(card);
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+  e.preventDefault();
+  const found = validate(card);
+  setErrors(found);
+  if (Object.keys(found).length > 0) return;
 
-    setError('');
-    setStatus('paying');
-    try {
-      // Only the reservation id is sent. Card details stay in this component.
-      const result = await apiFetch('/payments/', {
-        method: 'POST',
-        body: { reservation_id: reservation.id },
-      });
-      setCard(EMPTY);
-      setPayment(result);
-      setStatus('paid');
-    } catch (err) {
-      setStatus('idle');
-      if (err.status === 402) {
-        setError('Your payment didn’t go through. You can try again.');
-      } else if (err.status === 400 && /cancelled/i.test(err.message)) {
-        setError('This reservation was cancelled, or its payment hold expired. Please make a new booking.');
-      } else {
-        setError(err.message);
-      }
+  setError('');
+  setStatus('paying');
+  try {
+    // Only the reservation id is sent. Card details stay in this component.
+    const result = await apiFetch('/payments/', {
+      method: 'POST',
+      body: { reservation_id: reservation.id },
+    });
+    setCard(EMPTY);
+    setPayment(result);
+    setStatus('paid');
+  } catch (err) {
+    setStatus('idle');
+    if (err.status === 402) {
+      setError('Your payment didn’t go through. You can try again.');
+    } else if (err.status === 400 && /cancelled/i.test(err.message)) {
+      setError('This reservation was cancelled, or its payment hold expired. Please make a new booking.');
+    } else {
+      setError(err.message);
     }
   }
+}
 
   if (status === 'paid') {
     return (
@@ -99,7 +100,7 @@ export default function PaymentStep({ restaurant, reservation, estimate }) {
     <form className="auth-form pay-form" onSubmit={handlePay} noValidate>
       <h2>Confirm and pay</h2>
       <p className="muted">
-        {restaurant.name} · {reservation.date} · {String(reservation.time).slice(0, 5)} · {reservation.party_size} guests
+        {formatDate(reservation.date)} and {formatTime(reservation.time)} guests
       </p>
       {typeof estimate === 'number' && (
         <div className="summary-line total">
@@ -108,11 +109,6 @@ export default function PaymentStep({ restaurant, reservation, estimate }) {
         </div>
       )}
       <p className="muted">The final amount is calculated by the restaurant system.</p>
-
-      <p className="demo-note">
-        Demo payment: no real charge is made. Card details are checked in your browser only and are
-        never sent to the server or stored. Use a test number such as 4242 4242 4242 4242.
-      </p>
 
       <Field id="pay-name" label="Cardholder name" error={errors.name}>
         <input

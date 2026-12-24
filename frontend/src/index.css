@@ -78,3 +78,42 @@ main:focus { outline: none; }
   .page-title { font-size: 34px; }
 }
 
+.btn, .btn-outline { transition: filter 0.15s ease, background-color 0.15s ease; }
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-outline:hover:not(:disabled) { background: rgba(209, 169, 94, 0.12); }
+.btn:disabled, .btn-outline:disabled { opacity: 0.55; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 12px;
+}
+.skeleton-card { height: 330px; border: 1px solid var(--line); }
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 40px 24px;
+  max-width: 640px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.empty h2 { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; }
+.empty p { margin: 0; }
