@@ -67,7 +67,7 @@ def list_restaurant_reviews(
 ):
     query = (
         db.query(Review)
-        .filter(Review.reservation_id == restaurant_id)
+        .filter(Review.restaurant_id == restaurant_id)
         .order_by(Review.created_at.desc(), Review.id.desc())
     )
     return paginate(query, params)
